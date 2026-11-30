@@ -900,12 +900,13 @@ type = "rylos/tailnet:bar"
 type = "eternalself-2328/undershell:bar"
 
 [widget.bar_4]
-capsule = false
+capsule = true
 capsule_border_width = 0.0
 capsule_opacity = 0.0
 capsule_padding = 0
 enable_scroll = false
 font_scale = 0.20000000000000001
+show_count = false
 type = "rylos/tailnet:bar"
 
 [widget.control-center]
