@@ -5,6 +5,42 @@ let
   # Noctalia come from the already-locked unstable input.
   unstablePkgs = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
   luciolePkg = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default;
+
+  # Python/pywayland desktop icons for wlroots. Pinned to a reviewed commit;
+  # ld-icons is not in nixpkgs. Only core Wayland + zwlr_layer_shell_v1 are
+  # used, so it works on Umbriel without any compositor-specific IPC.
+  ldIconsPython = unstablePkgs.python3.withPackages (ps: [
+    ps.cairosvg
+    ps.pillow
+    ps.pywayland
+  ]);
+  ldIcons = unstablePkgs.stdenv.mkDerivation {
+    pname = "ld-icons";
+    version = "0.5.2";
+    src = unstablePkgs.fetchFromGitHub {
+      owner = "Nightshade-DE";
+      repo = "ld-icons";
+      rev = "07f0f1019b8883188e803d20645f1e9555d1124d";
+      hash = "sha256-vz6UXHZV3ea/2ex0pIQg/fypBiqaRNH99+llYgtd8S0=";
+    };
+    nativeBuildInputs = [ unstablePkgs.makeWrapper ];
+    dontBuild = true;
+    installPhase = ''
+      runHook preInstall
+      mkdir -p $out/share/ld-icons $out/bin
+      cp -r . $out/share/ld-icons/
+      makeWrapper ${ldIconsPython}/bin/python3 $out/bin/ldicons \
+        --add-flags "$out/share/ld-icons/ldicons.py" \
+        --prefix PATH : ${lib.makeBinPath [
+          unstablePkgs.fontconfig # fc-match for GTK font resolution
+          unstablePkgs.glib # gsettings for theme colors
+          unstablePkgs.xdg-utils # xdg-open for launching files
+          # No zenity/kdialog on purpose: ld-icons fails destructive actions
+          # closed when no confirmation dialog is available.
+        ]}
+      runHook postInstall
+    '';
+  };
 in
 {
   # Register the Umbriel session/portal with the nixos-26.05 module system.
@@ -49,8 +85,9 @@ in
   };
 
   # Noctalia is the shell. Its own config/state is user-managed, so only the
-  # package and the autostart entry in home/desktop/umbriel.nix are declarative.
-  environment.systemPackages = [ unstablePkgs.noctalia ];
+  # package and the autostart entries in home/railjack/dotfiles/umbriel/config.toml
+  # are declarative.
+  environment.systemPackages = [ unstablePkgs.noctalia ldIcons ];
 
   # Luciole is the file manager on both hosts. Its portal backend provides the
   # FileChooser implementation; xdg-desktop-portal-umbriel already prefers it.

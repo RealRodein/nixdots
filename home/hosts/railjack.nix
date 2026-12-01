@@ -6,6 +6,10 @@ let
   # orbiter's live-edit checkout.
   noctaliaDots = ../railjack/dotfiles/noctalia;
 
+  # Umbriel's config is seeded from this file but stays writable: Noctalia's
+  # monitor-control plugin patches its [output.*] sections in place.
+  umbrielDots = ../railjack/dotfiles/umbriel;
+
   # Portal restore tokens are single-use, so Sunshine cannot rely on its saved
   # token forever: once it is consumed, the next session opens Umbriel's share
   # picker. Answer every screencast request with the monitor Sunshine streams,
@@ -28,7 +32,7 @@ in
     ../common
     ../apps
     ../apps/luciole.nix
-    ../desktop/umbriel.nix
+    ../desktop/ld-icons.nix
   ];
 
   gtk.gtk2.force = true;
@@ -45,6 +49,40 @@ in
     if [ ! -e "$dst" ]; then
       cp -f "$src" "$dst"
       chmod 644 "$dst"
+    fi
+  '';
+
+  # Seed Umbriel's config as a regular file instead of a Home Manager store
+  # symlink: muhammadessam/umbriel-monitor-control rewrites [output.*] sections
+  # in this file and reloads the compositor, which would fail on a read-only
+  # /nix/store target. Convert an existing symlink to a writable copy, and never
+  # replace an already-edited regular file on later rebuilds.
+  home.activation.seedRailjackUmbrielConfig = config.lib.dag.entryAfter [ "link" ] ''
+    mkdir -p "$HOME/.config/umbriel"
+    dst="$HOME/.config/umbriel/config.toml"
+    if [ -L "$dst" ]; then
+      tmp="$dst.tmp"
+      if [ -e "$dst" ]; then
+        cp -L -f -- "$dst" "$tmp" && mv -f -- "$tmp" "$dst"
+      else
+        rm -f -- "$dst"
+      fi
+    fi
+    if [ ! -e "$dst" ]; then
+      cp -f -- "${umbrielDots}/config.toml" "$dst"
+    fi
+    chmod 644 "$dst"
+  '';
+
+  # The seeded Umbriel config stays user-writable (the monitor-control plugin
+  # rewrites it), so patch autostart in place instead of replacing the file.
+  home.activation.ensureLdIconsAutostart = config.lib.dag.entryAfter [ "seedRailjackUmbrielConfig" ] ''
+    cfg="$HOME/.config/umbriel/config.toml"
+    if [ -f "$cfg" ] && ! grep -q '"ldicons"' "$cfg"; then
+      sed -i -E \
+        -e 's/^autostart = \[\]$/autostart = [ "ldicons" ]/' \
+        -e 's/^(autostart = \[[^]]*[^[:space:]])[[:space:]]*\]/\1 "ldicons" ]/' \
+        "$cfg"
     fi
   '';
 
