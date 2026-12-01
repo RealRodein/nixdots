@@ -718,7 +718,8 @@ enabled = [
     "barrulus/umbriel-shaders",
     "nirusaki/clearclock",
     "yocraft/desktop-launcher",
-    "noctalia/wallhaven"
+    "noctalia/wallhaven",
+    "muhammadessam/umbriel-monitor-control"
 ]
 
     [[plugins.source]]
@@ -946,6 +947,10 @@ rotate_album_art = true
 scale = 0.94999999999999996
 show_progress = true
 title_scroll = "on_hover"
+
+[widget.monitor]
+show_text = false
+type = "muhammadessam/umbriel-monitor-control:monitor"
 
 [widget.mpvpaper]
 type = "noctalia/mpvpaper:mpvpaper"
