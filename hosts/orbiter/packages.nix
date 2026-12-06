@@ -29,8 +29,8 @@
     xwayland
     xwayland-satellite
 
-    # Windows compatibility
-    wineWow64Packages.waylandFull
+    # Windows compatibility (full = Wayland + X11 drivers, 32/64-bit)
+    wineWow64Packages.full
 
     # X11 Wine for the Twitch drops miner. The miner (Chromium/Electron based)
     # renders blank under wine-wayland (Wine 11.0), but works through XWayland

@@ -15,6 +15,7 @@
     # Shared hardware and feature modules.
     ../../modules/nixos/hardware/nvidia.nix
     ../../modules/nixos/features/gaming.nix
+    ../../modules/nixos/features/sandbox.nix
     ../../modules/nixos/features/tailscale.nix
 
     # Host-local modules (keep hardware and machine quirks local to the host).

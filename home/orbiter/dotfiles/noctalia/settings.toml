@@ -176,9 +176,6 @@ sidebar = "full"
 schema_version = 1
 widget_order = [
     "desktop-widget-0000000000000003",
-    "desktop-widget-0000000000000004",
-    "desktop-widget-0000000000000006",
-    "desktop-widget-0000000000000007",
     "desktop-widget-0000000000000008",
     "desktop-widget-0000000000000009",
     "desktop-widget-000000000000000a",
@@ -191,7 +188,7 @@ widget_order = [
     "desktop-widget-0000000000000011",
     "desktop-widget-0000000000000012",
     "desktop-widget-0000000000000013",
-    "desktop-widget-0000000000000014"
+    "desktop-widget-0000000000000015"
 ]
 
     [desktop_widgets.grid]
@@ -200,10 +197,10 @@ widget_order = [
     visible = true
 
     [desktop_widgets.widget.desktop-widget-0000000000000003]
-    box_height = 24.0
-    box_width = 1880.0
-    cx = 972.0
-    cy = 48.0
+    box_height = 32.0
+    box_width = 1096.0
+    cx = 500.0
+    cy = 56.000106811523438
     flip_x = true
     flip_y = true
     output = "eDP-1"
@@ -217,7 +214,7 @@ widget_order = [
         background_opacity = 0.0
         background_padding = 0.0
         background_radius = 0.0
-        bands = 128
+        bands = 120
         centered = false
         color_1 = "primary"
         color_2 = "tertiary"
@@ -227,78 +224,6 @@ widget_order = [
         reversed = true
         show_wave = false
         show_when_idle = false
-
-    [desktop_widgets.widget.desktop-widget-0000000000000004]
-    box_height = 144.0
-    box_width = 216.0
-    cx = 1748.0
-    cy = 136.0
-    enabled = false
-    output = "eDP-1"
-    placement_height = 1200.0
-    placement_width = 1920.0
-    rotation = 0.0
-    type = "weather"
-
-        [desktop_widgets.widget.desktop-widget-0000000000000004.settings]
-        background = true
-        background_opacity = 0.75
-        background_padding = 9
-        background_radius = 22
-        color = "primary"
-        font_family = "JetBrainsMono NFM"
-        forecast_days = 2
-        shadow = true
-        show_forecast = true
-
-    [desktop_widgets.widget.desktop-widget-0000000000000006]
-    box_height = 120.0
-    box_width = 192.0
-    cx = 1504.0
-    cy = 1052.0
-    enabled = false
-    output = "eDP-1"
-    placement_height = 1200.0
-    placement_width = 1920.0
-    rotation = 0.0
-    type = "sysmon"
-
-        [desktop_widgets.widget.desktop-widget-0000000000000006.settings]
-        background = true
-        background_color = "surface"
-        background_opacity = 0.75
-        background_padding = 7
-        background_radius = 23
-        display = "graph"
-        network_speed_compact = true
-        network_speed_unit = "mb"
-        shadow = true
-        show_label = true
-        stat = "net_rx"
-        stat2 = "net_tx"
-
-    [desktop_widgets.widget.desktop-widget-0000000000000007]
-    box_height = 120.0
-    box_width = 192.0
-    cx = 1728.0
-    cy = 1052.0
-    enabled = false
-    output = "eDP-1"
-    placement_height = 1200.0
-    placement_width = 1920.0
-    rotation = 0.0
-    type = "sysmon"
-
-        [desktop_widgets.widget.desktop-widget-0000000000000007.settings]
-        background = true
-        background_opacity = 0.75
-        background_padding = 12
-        background_radius = 25
-        display = "graph"
-        shadow = true
-        show_label = true
-        stat = "cpu_usage"
-        stat2 = "cpu_temp"
 
     [desktop_widgets.widget.desktop-widget-0000000000000008]
     box_height = 128.0
@@ -447,30 +372,24 @@ widget_order = [
     rotation = 0.0
     type = "yugaaank/better-clock:clock"
 
-    [desktop_widgets.widget.desktop-widget-0000000000000014]
-    box_height = 296.0
-    box_width = 1920.0
-    cx = 960.0
-    cy = 1052.0
-    enabled = false
+    [desktop_widgets.widget.desktop-widget-0000000000000015]
+    box_height = 32.0
+    box_width = 1176.0
+    cx = 1420.0
+    cy = 56.000164031982422
     output = "eDP-1"
     placement_height = 1200.0
     placement_width = 1920.0
-    rotation = -0.0
+    rotation = 3.1415927410125732
     type = "audio_visualizer"
 
-        [desktop_widgets.widget.desktop-widget-0000000000000014.settings]
+        [desktop_widgets.widget.desktop-widget-0000000000000015.settings]
         background = false
-        background_opacity = 0.0
-        background_padding = 13
-        background_radius = 0
-        bands = 128
+        bands = 120
         centered = false
         color_2 = "secondary"
-        mirrored = true
-        reversed = false
-        show_wave = true
-        show_when_idle = true
+        reversed = true
+        show_when_idle = false
 
 [dock]
 active_scale = 0.95000001415610313
@@ -867,13 +786,13 @@ wallpaper_scheme = "m3-content"
 directory = "~/Pictures/Wallpapers"
 
     [wallpaper.default]
-    path = "~/Pictures/Wallpapers/3s3iirbqnbvh1.png"
+    path = "/home/rodein/Pictures/Wallpapers/3s3iirbqnbvh1.png"
 
     [wallpaper.last]
-    path = "~/.cache/noctalia/mpvpaper/_home_rodein_Pictures_Wallpapers_2b_sword_flowers_nier_automata_moewalls_com_mp4.jpg"
+    path = "/home/rodein/Pictures/Wallpapers/3s3iirbqnbvh1.png"
 
     [wallpaper.monitors.eDP-1]
-    path = "~/.cache/noctalia/mpvpaper/_home_rodein_Pictures_Wallpapers_2b_sword_flowers_nier_automata_moewalls_com_mp4.jpg"
+    path = "/home/rodein/Pictures/Wallpapers/3s3iirbqnbvh1.png"
 
 [weather]
 auto_locate = true
@@ -959,12 +878,13 @@ type = "quantinium/competitive-programming-contest-tracker:next"
 show_label = false
 
 [widget.privacy]
-active_color = "#CD1522"
+active_color = "error_container"
 capsule = false
 capsule_border_width = 0.0
 capsule_opacity = 0.0
 capsule_padding = 4
 capsule_radius = 0
+hide_inactive = true
 icon_color = "error_container"
 icon_spacing = 8
 interactive = false
