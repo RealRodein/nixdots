@@ -2,7 +2,7 @@ config_version = 20
 
 [audio]
 enable_sounds = true
-sound_volume = 0.48999998904764652
+sound_volume = 0.99999997764825821
 
 [backdrop]
 blur_intensity = 0.78999998234212399
@@ -482,6 +482,7 @@ widget_order = [
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_media_controls = true
         show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
@@ -510,6 +511,7 @@ widget_order = [
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_media_controls = true
         show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
@@ -537,6 +539,7 @@ widget_order = [
         show_keyboard_layout = false
         show_login_button = true
         show_media = true
+        show_media_controls = true
         show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
@@ -581,7 +584,7 @@ widget_order = [
         background_opacity = 1.0
         background_padding = 12
         background_radius = 12
-        image_path = "~/Pictures/face.jpg"
+        image_path = "/home/rodein/Pictures/face.jpg"
         opacity = 1.0
 
     [lockscreen_widgets.widget.lockscreen-widget-0000000000000005]
@@ -603,7 +606,7 @@ widget_order = [
         color = "primary"
         font_family = "JetBrainsMono NFM"
         opacity = 1.0
-        title = "Desktop"
+        title = "Rodein"
 
 [notification]
 allowed_urgencies = [ "low", "normal", "critical" ]
@@ -786,13 +789,13 @@ wallpaper_scheme = "m3-content"
 directory = "~/Pictures/Wallpapers"
 
     [wallpaper.default]
-    path = "/home/rodein/Pictures/Wallpapers/3s3iirbqnbvh1.png"
+    path = "/home/rodein/Pictures/Wallpapers/wallhaven-gwmxp3.jpg"
 
     [wallpaper.last]
-    path = "/home/rodein/Pictures/Wallpapers/3s3iirbqnbvh1.png"
+    path = "/home/rodein/Pictures/Wallpapers/wallhaven-gwmxp3.jpg"
 
     [wallpaper.monitors.eDP-1]
-    path = "/home/rodein/Pictures/Wallpapers/3s3iirbqnbvh1.png"
+    path = "/home/rodein/Pictures/Wallpapers/wallhaven-gwmxp3.jpg"
 
 [weather]
 auto_locate = true

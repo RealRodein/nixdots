@@ -1,4 +1,4 @@
-{ pkgs, hostName, user, ... }:
+{ pkgs, inputs, hostName, user, ... }:
 
 let
   isOrbiter = hostName == "orbiter";
@@ -111,6 +111,13 @@ in
       };
     };
   };
+
+  # Story Forge: modern desktop app for Vintage Story players
+  # Available via: nix run github:LovelessCodes/StoryForge
+  home.packages = with pkgs; [
+    # ... existing packages ...
+    inputs.storyforge
+  ];
 
   xdg.terminal-exec = {
     enable = true;

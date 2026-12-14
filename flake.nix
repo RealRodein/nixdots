@@ -24,6 +24,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Story Forge: modern desktop app for Vintage Story players
+    storyforge = {
+      url = "github:LovelessCodes/StoryForge";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # XEmbed -> StatusNotifierItem bridge for Wine tray icons on Wayland.
     # Needed so Wine apps (Twitch Drops Miner) show up in Noctalia's tray.
     wine-sni-bridge = {
@@ -32,7 +38,7 @@
     };
   };
 
-  outputs = inputs@{ self, nixpkgs, home-manager, lsfg-vk, ... }:
+  outputs = inputs@{ self, nixpkgs, home-manager, lsfg-vk, storyforge, ... }:
   let
     system = "x86_64-linux";
     mkHost = import ./lib/mkHost.nix { inherit nixpkgs home-manager lsfg-vk inputs; };
