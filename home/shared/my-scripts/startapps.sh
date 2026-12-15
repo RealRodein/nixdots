@@ -6,7 +6,6 @@ else
   steam &
 fi
 
-vesktop &
 rog-control-center &
 
 if [ -x "$HOME/Applications/miner/run.sh" ]; then

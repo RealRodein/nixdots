@@ -18,7 +18,7 @@ binds {
 
     Mod+R hotkey-overlay-title="App Launcher" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Mod+S hotkey-overlay-title="Steam" { spawn-sh "taskset -c 0-11 ~/.config/niri/config.d/focus-or-spawn.sh steam steam"; }
-    Mod+D hotkey-overlay-title="Vesktop" { spawn-sh "~/.config/niri/config.d/focus-or-spawn.sh vesktop vesktop"; }
+    Mod+D hotkey-overlay-title="Equibop" { spawn-sh "~/.config/niri/config.d/focus-or-spawn.sh equibop equibop"; }
     Mod+W hotkey-overlay-title="Firefox" { spawn-sh "~/.config/niri/config.d/focus-or-spawn.sh firefox firefox"; }
     Mod+C hotkey-overlay-title="Zed Editor" { spawn-sh "~/.config/niri/config.d/focus-or-spawn.sh zed zeditor"; }
 

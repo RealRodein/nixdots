@@ -37,7 +37,7 @@
   # This box has 15 GiB of RAM, 12 cores and no swap, so Nix defaults to 12
   # parallel build jobs and any large compile (the nvidia driver)
   # drives the box into a global OOM. The kernel then picks victims at random -
-  # it took out nix mid-rebuild, vesktop, ghostty, pipewire and dbus-broker -
+  # it took out nix mid-rebuild, ghostty, pipewire and dbus-broker -
   # which is what the desktop surfaces as "the system is killing apps to protect
   # the kernel". 8 GiB is enough to let a build oversubscribe instead of dying.
   systemd.tmpfiles.rules = [ "d /var/swap 0777 root root - " ];

@@ -406,7 +406,7 @@ magnification_scale = 1.3000000044703484
 main_axis_padding = 5
 margin_edge = 5
 padding = 1
-pinned = [ "steam", "vesktop", "firefox" ]
+pinned = [ "steam", "equibop", "firefox" ]
 radius = 12
 reserve_space = false
 
@@ -771,7 +771,7 @@ source = "wallpaper"
 wallpaper_scheme = "m3-content"
 
     [theme.templates]
-    builtin_ids = [ "btop", "gtk3", "gtk4", "ghostty", "niri" ]
+    builtin_ids = [ "btop", "gtk3", "gtk4", "ghostty", "luciole", "niri" ]
     community_ids = [
         "opencode",
         "brave-origin",

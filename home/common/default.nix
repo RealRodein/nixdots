@@ -161,7 +161,7 @@ in
 
       "x-scheme-handler/http" = "firefox.desktop";
       "x-scheme-handler/https" = "firefox.desktop";
-      "x-scheme-handler/discord" = "vesktop.desktop";
+      "x-scheme-handler/discord" = "equibop.desktop";
       "text/html" = "firefox.desktop";
       "application/xhtml+xml" = "firefox.desktop";
       "application/x-extension-htm" = "firefox.desktop";

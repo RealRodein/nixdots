@@ -16,7 +16,8 @@ in
     imv
     resources
     pavucontrol
-    unstable.vesktop
+    equibop
+    inputs.storyforge
     file-roller
   ];
 }
