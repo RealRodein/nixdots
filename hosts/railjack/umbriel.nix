@@ -14,6 +14,31 @@ let
     ps.pillow
     ps.pywayland
   ]);
+
+  # Temporary Wayfire session. Keep the compositor on the same unstable input
+  # as Umbriel, pin wlroots to the display GPU, and enter the login shell first
+  # so Home Manager's session variables are present before the compositor starts.
+  wayfirePkg = unstablePkgs.wayfire;
+  startWayfire = pkgs.writeShellScript "start-wayfire" ''
+    export WLR_DRM_DEVICES=/dev/umbriel-card
+    export XKB_DEFAULT_LAYOUT=cz
+    export XKB_DEFAULT_VARIANT=coder
+    export XKB_DEFAULT_OPTIONS=ctrl:rctrl_shift
+    export XDG_CURRENT_DESKTOP=wayfire
+    export XDG_SESSION_DESKTOP=wayfire
+    export XDG_SESSION_TYPE=wayland
+
+    if [ -z "''${WAYLAND_DISPLAY:-}" ] && [ -z "''${DISPLAY:-}" ] &&
+      [ -x "''${SHELL:-}" ]; then
+      case "''${SHELL##*/}" in
+        fish) exec "$SHELL" -l -c 'exec ${wayfirePkg}/bin/wayfire' ;;
+        *) exec "$SHELL" -l -c 'exec "$@"' "$SHELL" "${wayfirePkg}/bin/wayfire" ;;
+      esac
+    fi
+
+    exec ${wayfirePkg}/bin/wayfire "$@"
+  '';
+
   ldIcons = unstablePkgs.stdenv.mkDerivation {
     pname = "ld-icons";
     version = "0.5.2";
@@ -23,7 +48,33 @@ let
       rev = "07f0f1019b8883188e803d20645f1e9555d1124d";
       hash = "sha256-vz6UXHZV3ea/2ex0pIQg/fypBiqaRNH99+llYgtd8S0=";
     };
-    nativeBuildInputs = [ unstablePkgs.makeWrapper ];
+    nativeBuildInputs = [ unstablePkgs.makeWrapper unstablePkgs.python3 ];
+    # Upstream never destroys the wl_buffer it attaches on every redraw. Each
+    # hover therefore leaks a full-screen SHM buffer, which eventually fills
+    # /dev/shm, makes the whole session lag, and finally kills ld-icons with
+    # SIGBUS when it writes into the exhausted mapping. Insert the destroy
+    # after commit in both the multi-monitor and single-surface render paths.
+    postPatch = ''
+      python3 - <<'PY'
+      import re
+      from pathlib import Path
+
+      source = Path("ldicons.py")
+      text = source.read_text()
+      pattern = re.compile(
+          r"(?m)^(?P<indent>[ \t]+)(?P<target>mon|self)\.surface\.attach\(buffer, 0, 0\)\n"
+          r"(?:.*\n){1,4}?"
+          r"(?P=indent)(?P=target)\.surface\.commit\(\)\n"
+      )
+      text, count = pattern.subn(
+          lambda match: match.group(0) + match.group("indent") + "buffer.destroy()\n",
+          text,
+      )
+      if count != 2:
+          raise SystemExit(f"expected 2 refresh commit sites, patched {count}")
+      source.write_text(text)
+      PY
+    '';
     dontBuild = true;
     installPhase = ''
       runHook preInstall
@@ -57,6 +108,27 @@ in
     portalPackage = unstablePkgs.xdg-desktop-portal-umbriel;
   };
 
+  # Temporary default session while Umbriel is being tested/changed. Umbriel
+  # stays installed and registered above; only the greetd command below selects
+  # Wayfire at boot. Home Manager owns Wayfire's config and autostart in
+  # home/desktop/wayfire.nix.
+  programs.wayfire = {
+    enable = true;
+    package = wayfirePkg;
+    plugins = with unstablePkgs.wayfirePlugins; [ wf-shell ];
+  };
+
+  # Wayfire's session uses xdg-desktop-portal-wlr for ScreenCast. Sunshine
+  # itself uses capture = wlr here (its split-GPU build copies wlr-screencopy
+  # frames through RAM), but other portal clients still need the same
+  # unattended HDMI-A-2 selection. chooser_type = "none" is what makes
+  # output_name take effect.
+  xdg.portal.wlr.settings.screencast = {
+    output_name = "HDMI-A-2";
+    chooser_type = "none";
+    max_fps = 0;
+  };
+
   # Pin wlroots to the RTX 3070, which owns the connected display. wlroots
   # splits WLR_DRM_DEVICES on ":", so the PCI by-path symlink cannot be used;
   # expose the same card through a colon-free udev symlink instead. This must
@@ -73,20 +145,22 @@ in
   # package wrapper only puts the binary on PATH, it does not install the unit.
   programs.xwayland.enable = true;
 
-  # greetd autologin, mirroring orbiter. start-umbriel enters the login shell,
-  # imports the environment into the user manager and starts umbriel.service;
-  # unlike SDDM it does not need to own a VT or run Xorg as root.
+  # greetd autologin, mirroring orbiter. The usual Umbriel command is
+  # "${unstablePkgs.umbriel}/bin/start-umbriel"; while Wayfire is the temporary
+  # default, use its wrapper instead. Switching this one line back restores the
+  # Umbriel session without touching the rest of the configuration.
   services.greetd = {
     enable = true;
     settings.default_session = {
-      command = "${unstablePkgs.umbriel}/bin/start-umbriel";
+      command = "${startWayfire}";
       user = user.name;
     };
   };
 
   # Noctalia is the shell. Its own config/state is user-managed, so only the
-  # package and the autostart entries in home/railjack/dotfiles/umbriel/config.toml
-  # are declarative.
+  # package and the session autostart entries are declarative: Wayfire's live in
+  # home/desktop/wayfire.nix, Umbriel's in its seeded config.toml for when that
+  # session is restored.
   environment.systemPackages = [ unstablePkgs.noctalia ldIcons ];
 
   # Luciole is the file manager on both hosts. Its portal backend provides the

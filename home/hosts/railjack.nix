@@ -32,6 +32,7 @@ in
     ../common
     ../apps
     ../apps/luciole.nix
+    ../desktop/wayfire.nix
     ../desktop/ld-icons.nix
   ];
 
@@ -86,8 +87,12 @@ in
     fi
   '';
 
-  home.file.".local/state/noctalia/logos" = {
-    source = "${noctaliaDots}/logos";
+  # Noctalia creates ~/.local/state/noctalia/logos as a real directory at
+  # runtime. Link the asset itself rather than the whole directory: Home Manager
+  # cannot replace a real directory with a store symlink, which made activation
+  # fail before the rest of the generation was applied.
+  home.file.".local/state/noctalia/logos/nix-snowflake-white.svg" = {
+    source = "${noctaliaDots}/logos/nix-snowflake-white.svg";
     force = true;
   };
 

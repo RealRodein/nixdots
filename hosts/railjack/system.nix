@@ -87,9 +87,17 @@
     capSysAdmin = true;
     # The default nixpkgs build sets SUNSHINE_ENABLE_CUDA=false. ffmpeg can
     # still find h264_nvenc, but Sunshine's CUDA upload path is compiled out,
-    # so portal frames fail in the software converter and Moonlight receives no
-    # video.
+    # so captured frames fail in the software converter and Moonlight receives
+    # no video.
     package = (pkgs.sunshine.override { cudaSupport = true; }).overrideAttrs (old: {
+      # Backport the wlr-screencopy fence wait from Sunshine issue #5971. The
+      # protocol's `ready` event only means the compositor queued its GPU copy;
+      # on NVIDIA the implicit DMA-BUF fence is not honoured, so Sunshine can
+      # read a half-written buffer and Moonlight shows black rectangles. Poll
+      # the DMA-BUF write fence in `ready()` and repeat the previous frame if
+      # the copy has not landed yet.
+      patches = (old.patches or []) ++ [ ./sunshine-wlr-fence.patch ];
+
       # Sunshine sees an all-NVIDIA system and tries to import PipeWire DMA-BUFs
       # from the 3070 directly into CUDA on the 1050 Ti. That fails with
       # EGL_BAD_MATCH (0x3009). Force its system-memory CUDA path instead:
@@ -100,6 +108,14 @@
                          'BOOST_LOG(info) << "[pipewire] NVIDIA display with split NVENC GPU - CUDA will use memory buffers"sv;' \
           --replace-fail 'display_is_nvidia = true;' \
                          'display_is_nvidia = false; /* railjack: encode GPU differs from display GPU */'
+
+        # Wayfire exposes wlr-screencopy, but its frames come from the 3070.
+        # The VRAM path would hand those DMA-BUFs to CUDA on the 1050 Ti and
+        # hit the same EGL_BAD_MATCH as the portal path. Use the existing
+        # GPU -> RAM -> GPU backend instead.
+        substituteInPlace src/platform/linux/wlgrab.cpp \
+          --replace-fail 'bool use_vram_capture(platf::mem_type_e hwdevice_type) {' \
+                         'bool use_vram_capture(platf::mem_type_e hwdevice_type) { return false; /* railjack: encode GPU differs from display GPU */'
       '';
     });
   };
@@ -111,13 +127,14 @@
   # Railjack splits the GPUs: the RTX 3070 (0000:07:00.0) drives the display
   # and games, while the GTX 1050 Ti (0000:04:00.0) does NVENC. With
   # PCI_BUS_ID ordering the 1050 Ti is CUDA device 0, so hide the 3070 from
-  # CUDA and let Sunshine's ffmpeg pick the 1050 Ti for encoding. Capture goes
-  # through xdg-desktop-portal-umbriel (`capture = portal` in sunshine.conf):
-  # PipeWire frames are copied through system memory and uploaded to CUDA on
-  # the 1050 Ti, where NVENC runs. Do NOT set Sunshine's `adapter_name` to the
-  # 1050 Ti: that option also selects the capture render node and would break
-  # screen capture. Do not use
-  # `capture = wlr` either: Umbriel does not advertise wlr-export-dmabuf.
+  # CUDA and let Sunshine's ffmpeg pick the 1050 Ti for encoding. Captured
+  # frames are copied through system memory and uploaded to CUDA on the
+  # 1050 Ti, where NVENC runs. That applies to both backends: portal frames
+  # (`capture = portal`, used with Umbriel) via the pipewire.cpp patch, and
+  # wlr-screencopy frames (`capture = wlr`, used with Wayfire) via the
+  # wlgrab.cpp patch. Do NOT set Sunshine's `adapter_name` to the 1050 Ti:
+  # that option also selects the capture render node and would break screen
+  # capture.
   security.wrappers.sunshine.source = lib.mkForce (pkgs.writeShellScript "sunshine-nvenc" ''
     export LD_LIBRARY_PATH="/run/opengl-driver/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
     export CUDA_DEVICE_ORDER=PCI_BUS_ID
