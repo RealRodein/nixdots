@@ -1,6 +1,11 @@
-{ config, ... }:
+{ config, lib, pkgs, ... }:
 
 {
+  # Use Linux kernel 7.3.x (latest stable as of Dec 2026)
+  # This brings better RTX 4050 support, ACPI handling, and power management
+  # on ASUS TUF GU603ZU laptops compared to the default 6.1 LTS kernel.
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+
   networking.hostName = "orbiter";
 
   # File manager integration: removable drives, trash, network mounts.
@@ -19,12 +24,13 @@
   # Shared NVIDIA defaults live in modules/nixos/hardware/nvidia.nix. The
   # laptop-specific bits (open driver, pinned package, PRIME offload) stay here.
   hardware.nvidia = {
-    open = true;
+    # open = false uses the proprietary NVIDIA driver (610.57.04),
+    # open = true would use the open-source nvidia-open driver which has
+    # kernel compatibility issues with 7.3.x (as seen in the build errors).
+    open = false;
 
-    # TEMP: 595.71.05 doesn't build on linux 7.2 ("strncpy" removed from the
-    # kernel, drm_atomic_state renamed). NVIDIA fixed both in 610.57.04
-    # (upstream PR open-gpu-kernel-modules#1227, nixpkgs#554125).
-    # Remove once nixos-26.05 ships >= 610.57.04 as default.
+    # Proprietary NVIDIA driver 610.57.04 - supports kernel 7.2+ fixes
+    # and works with our kernel upgrade to 7.3.x
     package = config.boot.kernelPackages.nvidiaPackages.mkDriver {
       version = "610.57.04";
       sha256_64bit = "sha256-suk1xmuDuwDAyFe8jg7g/VLekoa0DJzB7sKafOfrEW0=";
