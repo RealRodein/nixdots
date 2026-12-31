@@ -2,7 +2,7 @@
 
 let
   # Keep Noctalia from nixpkgs-unstable; the rest of the system stays on
-  # nixos-26.05. Luciole comes from its upstream flake.
+  # nixos-26.11. Luciole comes from its upstream flake.
   unstablePkgs = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
   luciolePkg = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default;
 

@@ -12,7 +12,6 @@
   boot.loader.timeout = 0;
 
   boot.consoleLogLevel = 0;
-  boot.initrd.verbose = false;
   boot.kernelParams = [
     "quiet"
     "loglevel=3"

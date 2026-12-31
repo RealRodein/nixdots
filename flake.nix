@@ -2,19 +2,19 @@
   description = "NixDOTs system";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
     # Luciole is not packaged in nixpkgs yet. Build it from upstream and pin
-    # its nixpkgs to our unstable input so the rest stays on nixos-26.05.
+    # its nixpkgs to our unstable input so the rest stays on nixos-26.11.
     luciole = {
       url = "github:noctalia-dev/luciole";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

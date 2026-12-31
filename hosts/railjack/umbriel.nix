@@ -1,7 +1,7 @@
 { config, lib, inputs, pkgs, user, ... }:
 
 let
-  # The rest of the system stays on nixos-26.05; the compositor, its portal and
+  # The rest of the system stays on nixos-26.11; the compositor, its portal and
   # Noctalia come from the already-locked unstable input.
   unstablePkgs = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
   luciolePkg = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default;
@@ -94,11 +94,9 @@ let
   };
 in
 {
-  # Register the Umbriel session/portal with the nixos-26.05 module system.
-  # Its wayland-session helper deliberately leaves XWayland off, hence the
-  # explicit programs.xwayland.enable below.
+  # Umbriel is part of nixos-26.11; its wayland-session helper deliberately
+  # leaves XWayland off, hence the explicit programs.xwayland.enable below.
   imports = [
-    (import (inputs.nixpkgs-unstable + "/nixos/modules/programs/wayland/umbriel.nix"))
     inputs.luciole.nixosModules.default
   ];
 

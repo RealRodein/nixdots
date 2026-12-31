@@ -23,9 +23,7 @@
   # "final-sigterm" for child processes (wineserver/winedevice.exe, Electron)
   # that ignore SIGTERM. Cap the per-user stop timeout so they are SIGKILLed
   # promptly instead of holding up every reboot/shutdown.
-  systemd.user.extraConfig = ''
-    DefaultTimeoutStopSec=10s
-  '';
+  systemd.user.settings.Manager.DefaultTimeoutStopSec = "10s";
 
   # The intel_oc_wdt driver does not stop cleanly. systemd's default
   # RebootWatchdogSec=10min makes it open /dev/watchdog0 during shutdown,
